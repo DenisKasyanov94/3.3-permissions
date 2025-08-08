@@ -5,6 +5,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from .models import Advertisement
 from .serializers import AdvertisementSerializer
 from .filters import AdvertisementFilter
+from .permissions import IsOwnerOrReadOnly
 
 class AdvertisementViewSet(ModelViewSet):
     """ViewSet для объявлений."""
@@ -29,4 +30,10 @@ class AdvertisementViewSet(ModelViewSet):
             return [IsAuthenticated()]
         return []
 
-
+    def get_permissions(self):
+        """Получение прав для действий."""
+        if self.action in ["create"]:
+            return [IsAuthenticated()]
+        elif self.action in ["update", "partial_update", "destroy"]:
+            return [IsAuthenticated(), IsOwnerOrReadOnly()]
+        return []
